@@ -1,21 +1,22 @@
 package moreinventory.data;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import moreinventory.block.Blocks;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class BlockLootTables extends BlockLootSubProvider {
     private final Set<Block> knownBlocks = new HashSet<>();
     private static final Set<Item> EXPLOSION_RESISTANT = Set.of();
 
-    protected BlockLootTables() {
-        super(EXPLOSION_RESISTANT, FeatureFlags.REGISTRY.allFlags());
+    protected BlockLootTables(HolderLookup.Provider provider) {
+        super(EXPLOSION_RESISTANT, FeatureFlags.REGISTRY.allFlags(), provider);
     }
 
     @Override

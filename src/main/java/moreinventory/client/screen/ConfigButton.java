@@ -1,7 +1,5 @@
 package moreinventory.client.screen;
 
-import java.util.function.BiConsumer;
-
 import moreinventory.core.MoreInventoryMOD;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -9,8 +7,11 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.function.BiConsumer;
+
 public class ConfigButton extends AbstractWidget {
-    public static final ResourceLocation POUCH_GUI_TEXTURE = new ResourceLocation(MoreInventoryMOD.MOD_ID, "textures/gui/pouch.png");;
+    public static final ResourceLocation POUCH_GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/gui/pouch.png");
+    ;
 
     private int iconIndexX, iconIndexY;
     private boolean val;
@@ -19,7 +20,7 @@ public class ConfigButton extends AbstractWidget {
     private BiConsumer<Integer, Integer> sendFunc;
 
     public ConfigButton(int id, int x, int y, int width, int height,
-            int iconX, int iconY, boolean val, Component text, BiConsumer<Integer, Integer> func) {
+                        int iconX, int iconY, boolean val, Component text, BiConsumer<Integer, Integer> func) {
         super(x, y, width, height, text);
         this.id = id;
         this.iconIndexX = iconX;

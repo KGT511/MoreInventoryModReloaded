@@ -1,7 +1,6 @@
 package moreinventory.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-
 import moreinventory.block.TransportBlock;
 import moreinventory.blockentity.BaseTransportBlockEntity;
 import moreinventory.blockentity.ImporterBlockEntity;
@@ -21,10 +20,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 
 public class TransportRenderer implements BlockEntityRenderer<BaseTransportBlockEntity> {
-    private static ResourceLocation IMPORTER_LIGHT_TEXTURE = new ResourceLocation(MoreInventoryMOD.MOD_ID, "textures/block/importer.png");
-    private static ResourceLocation IMPORTER_DARK_TEXTURE = new ResourceLocation(MoreInventoryMOD.MOD_ID, "textures/block/importer_black.png");
-    private static ResourceLocation EXPORTER_LIGHT_TEXTURE = new ResourceLocation(MoreInventoryMOD.MOD_ID, "textures/block/exporter.png");
-    private static ResourceLocation EXPORTER_DARK_TEXTURE = new ResourceLocation(MoreInventoryMOD.MOD_ID, "textures/block/exporter_black.png");
+    private static ResourceLocation IMPORTER_LIGHT_TEXTURE = ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/block/importer.png");
+    private static ResourceLocation IMPORTER_DARK_TEXTURE = ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/block/importer_black.png");
+    private static ResourceLocation EXPORTER_LIGHT_TEXTURE = ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/block/exporter.png");
+    private static ResourceLocation EXPORTER_DARK_TEXTURE = ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/block/exporter_black.png");
 
     private final ModelPart in1;
     private final ModelPart in2;
@@ -78,7 +77,7 @@ public class TransportRenderer implements BlockEntityRenderer<BaseTransportBlock
 
         var emitLevel = (byte) (blockEntityIn.getLevel().getGameTime() % 40 / 10);
 
-        ModelPart[] models = { in1, in2, center, out };
+        ModelPart[] models = {in1, in2, center, out};
         var lightIvertexbuilder = bufferIn.getBuffer(RenderType.entitySolid(lightTexture));
         models[emitLevel].render(poseStackIn, lightIvertexbuilder, combinedLightIn, combinedOverlayIn);
         var darkIvertexbuilder = bufferIn.getBuffer(RenderType.entitySolid(darkTexture));
@@ -91,33 +90,33 @@ public class TransportRenderer implements BlockEntityRenderer<BaseTransportBlock
 
     private void rotateModels(Direction side, ModelPart model) {
         switch (side) {
-        case DOWN:
-            model.xRot = degToRad(0);
-            model.zRot = degToRad(0);
-            break;
-        case UP:
-            model.xRot = degToRad(180);
-            model.zRot = degToRad(0);
+            case DOWN:
+                model.xRot = degToRad(0);
+                model.zRot = degToRad(0);
+                break;
+            case UP:
+                model.xRot = degToRad(180);
+                model.zRot = degToRad(0);
 
-            break;
-        case NORTH:
-            model.xRot = degToRad(90);
-            model.zRot = degToRad(0);
+                break;
+            case NORTH:
+                model.xRot = degToRad(90);
+                model.zRot = degToRad(0);
 
-            break;
-        case SOUTH:
-            model.xRot = degToRad(270);
-            break;
-        case WEST:
-            model.zRot = degToRad(270);
-            model.xRot = degToRad(0);
+                break;
+            case SOUTH:
+                model.xRot = degToRad(270);
+                break;
+            case WEST:
+                model.zRot = degToRad(270);
+                model.xRot = degToRad(0);
 
-            break;
-        case EAST:
-            model.zRot = degToRad(90);
-            model.xRot = degToRad(0);
+                break;
+            case EAST:
+                model.zRot = degToRad(90);
+                model.xRot = degToRad(0);
 
-            break;
+                break;
         }
     }
 

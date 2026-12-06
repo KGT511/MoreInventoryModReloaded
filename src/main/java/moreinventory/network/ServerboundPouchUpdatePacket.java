@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ServerboundPouchUpdatePacket(int optionId, int val) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("moreinventorymod", "serverbound_pouch_update");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("moreinventorymod", "serverbound_pouch_update");
     public static final Type<ServerboundPouchUpdatePacket> TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, ServerboundPouchUpdatePacket> STREAM_CODEC =
             CustomPacketPayload.codec(

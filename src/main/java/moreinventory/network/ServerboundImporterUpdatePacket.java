@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ServerboundImporterUpdatePacket(BlockPos blockPos, int optionId, int val) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("moreinventorymod", "serverbound_importer_update");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("moreinventorymod", "serverbound_importer_update");
     public static final Type<ServerboundImporterUpdatePacket> TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, ServerboundImporterUpdatePacket> STREAM_CODEC =
             CustomPacketPayload.codec(

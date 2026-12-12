@@ -8,7 +8,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -22,13 +21,14 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.concurrent.CompletableFuture;
 
 public class RecipesGenerator extends RecipeProvider {
-    public RecipesGenerator(PackOutput generatorIn, CompletableFuture<HolderLookup.Provider> provider) {
-        super(generatorIn, provider);
+    public RecipesGenerator(HolderLookup.Provider provider, RecipeOutput output) {
+        super(provider, output);
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput consumer) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Blocks.CATCHALL.get())
+    protected void buildRecipes() {
+        RecipeOutput consumer = output;
+        shaped(RecipeCategory.MISC, Blocks.CATCHALL.get())
                 .pattern("P P")
                 .pattern("PCP")
                 .pattern("SSS")
@@ -37,7 +37,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .define('S', ItemTags.WOODEN_SLABS)
                 .unlockedBy("has_chest", has(Items.CHEST))
                 .save(consumer);
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, moreinventory.item.Items.TRANSPORTER.get())
+        shaped(RecipeCategory.MISC, moreinventory.item.Items.TRANSPORTER.get())
                 .pattern("P P")
                 .pattern("PSP")
                 .pattern("SSS")
@@ -45,7 +45,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .define('S', ItemTags.WOODEN_SLABS)
                 .unlockedBy("has_planks", has(ItemTags.PLANKS))
                 .save(consumer);
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Blocks.WOOD_STORAGE_BOX.get())
+        shaped(RecipeCategory.MISC, Blocks.WOOD_STORAGE_BOX.get())
                 .pattern("MSM")
                 .pattern("M M")
                 .pattern("MSM")
@@ -65,7 +65,7 @@ public class RecipesGenerator extends RecipeProvider {
         //        registerStorageBoxRecipe(consumer, Blocks.SILVER_STORAGE_BOX.get(), Items.IRON_INGOT);
         //        registerStorageBoxRecipe(consumer, Blocks.STEEL_STORAGE_BOX.get(), Items.IRON_INGOT);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Blocks.GLASS_STORAGE_BOX.get(), 32)
+        shaped(RecipeCategory.MISC, Blocks.GLASS_STORAGE_BOX.get(), 32)
                 .pattern("MSM")
                 .pattern("M M")
                 .pattern("MSM")
@@ -74,7 +74,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .unlockedBy("has_glass", has(Items.GLASS))
                 .unlockedBy("has_glass_pane", has(Items.GLASS_PANE))
                 .save(consumer);
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Blocks.IMPORTER.get())
+        shaped(RecipeCategory.MISC, Blocks.IMPORTER.get())
                 .pattern("SSS")
                 .pattern("SHS")
                 .pattern("SRS")
@@ -84,7 +84,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .unlockedBy("has_chest", has(Items.CHEST))
                 .unlockedBy("has_storage_box", has(Blocks.WOOD_STORAGE_BOX.get()))
                 .save(consumer);
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Blocks.EXPORTER.get())
+        shaped(RecipeCategory.MISC, Blocks.EXPORTER.get())
                 .pattern("SRS")
                 .pattern("SHS")
                 .pattern("SSS")
@@ -95,7 +95,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .unlockedBy("has_storage_box", has(Blocks.WOOD_STORAGE_BOX.get()))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, moreinventory.item.Items.SPANNER.get())
+        shaped(RecipeCategory.MISC, moreinventory.item.Items.SPANNER.get())
                 .pattern("SSS")
                 .pattern(" I ")
                 .pattern("SSS")
@@ -105,7 +105,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, moreinventory.item.Items.LEATHER_PACK.get())
+        shaped(RecipeCategory.MISC, moreinventory.item.Items.LEATHER_PACK.get())
                 .pattern("LLL")
                 .pattern("LSL")
                 .pattern("LLL")
@@ -113,7 +113,7 @@ public class RecipesGenerator extends RecipeProvider {
                 .define('L', Items.LEATHER)
                 .unlockedBy("has_leather", has(Items.LEATHER))
                 .save(consumer);
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, moreinventory.item.Items.POUCH.get())
+        shaped(RecipeCategory.MISC, moreinventory.item.Items.POUCH.get())
                 .pattern("LLL")
                 .pattern("PDP")
                 .pattern("LPL")
@@ -126,7 +126,7 @@ public class RecipesGenerator extends RecipeProvider {
 
         SpecialRecipeBuilder.special(PouchRecipe::new).save(consumer, Recipes.POUCH_RECIPE.getId().toString());
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, moreinventory.item.Items.BRUSH.get(), 4)
+        shaped(RecipeCategory.MISC, moreinventory.item.Items.BRUSH.get(), 4)
                 .pattern(" WW")
                 .pattern(" WW")
                 .pattern("S  ")
@@ -149,7 +149,7 @@ public class RecipesGenerator extends RecipeProvider {
     }
 
     private void registerStorageBoxRecipe(RecipeOutput consumer, Block block, TagKey<Item> material) {
-        registerStorageBoxRecipe(consumer, block, Ingredient.of(material));
+        registerStorageBoxRecipe(consumer, block, tag(material));
     }
 
     private void registerStorageBoxRecipe(RecipeOutput consumer, Block block, ItemLike material) {
@@ -157,7 +157,7 @@ public class RecipesGenerator extends RecipeProvider {
     }
 
     private void registerStorageBoxRecipe(RecipeOutput consumer, Block block, Ingredient material) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block, 3)
+        shaped(RecipeCategory.MISC, block, 3)
                 .pattern("MSM")
                 .pattern("MWM")
                 .pattern("MSM")
@@ -169,7 +169,7 @@ public class RecipesGenerator extends RecipeProvider {
     }
 
     private void registerPlatingRecipe(RecipeOutput consumer, Item item, TagKey<Item> material) {
-        registerPlatinfRecipe(consumer, item, Ingredient.of(material));
+        registerPlatinfRecipe(consumer, item, tag(material));
 
     }
 
@@ -178,7 +178,7 @@ public class RecipesGenerator extends RecipeProvider {
     }
 
     private void registerPlatinfRecipe(RecipeOutput consumer, Item item, Ingredient material) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, item)
+        shaped(RecipeCategory.MISC, item)
                 .pattern("IIM")
                 .pattern("B  ")
                 .pattern("   ")
@@ -187,6 +187,22 @@ public class RecipesGenerator extends RecipeProvider {
                 .define('B', moreinventory.item.Items.BRUSH.get())
                 .unlockedBy("has_brush", has(moreinventory.item.Items.BRUSH.get()))
                 .save(consumer);
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+            super(output, provider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput output) {
+            return new RecipesGenerator(provider, output);
+        }
+
+        @Override
+        public String getName() {
+            return "MoreInventoryMOD recipes";
+        }
     }
 
 }

@@ -8,8 +8,13 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import java.util.List;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +38,7 @@ public final class MIMUtils {
             if (!itemstack.isEmpty()) {
                 CompoundTag compoundnbt = new CompoundTag();
                 compoundnbt.putShort("Slot", (short) i);
-                compoundnbt = (CompoundTag) itemstack.save(provider, compoundnbt);
+                compoundnbt.merge(writeItemStack(itemstack, provider));
                 listnbt.add(compoundnbt);
             }
         }
@@ -46,19 +51,51 @@ public final class MIMUtils {
     }
 
     public static void readNonNullListShort(CompoundTag tag, NonNullList<ItemStack> list, Provider provider) {
-        ListTag listnbt = tag.getList("Items", 10);
+        ListTag listnbt = tag.getListOrEmpty("Items");
 
         for (int i = 0; i < listnbt.size(); ++i) {
-            CompoundTag compoundnbt = listnbt.getCompound(i);
-            int j = compoundnbt.getShort("Slot");
+            CompoundTag compoundnbt = listnbt.getCompound(i).orElse(new CompoundTag());
+            int j = compoundnbt.getShortOr("Slot", (short) 0);
             if (j >= 0 && j < list.size()) {
-                list.set(j, ItemStack.parseOptional(provider, compoundnbt));
+                list.set(j, readItemStack(compoundnbt, provider));
+            }
+        }
+    }
+
+    public static CompoundTag writeItemStack(ItemStack stack, Provider provider) {
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
+        output.store(ItemStack.MAP_CODEC, stack);
+        return output.buildResult();
+    }
+
+    public static ItemStack readItemStack(CompoundTag tag, Provider provider) {
+        return TagValueInput.create(ProblemReporter.DISCARDING, provider, tag)
+                .read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY);
+    }
+
+    public static void readNonNullListShort(ValueInput input, NonNullList<ItemStack> list) {
+        for (var entry : input.childrenListOrEmpty("Items")) {
+            int slot = entry.getShortOr("Slot", (short) -1);
+            if (slot >= 0 && slot < list.size()) {
+                list.set(slot, entry.read(ItemStack.MAP_CODEC).orElse(ItemStack.EMPTY));
+            }
+        }
+    }
+
+    public static void writeNonNullListShort(ValueOutput output, NonNullList<ItemStack> list, boolean saveEmpty) {
+        var entries = output.childrenList("Items");
+        for (int i = 0; i < list.size(); ++i) {
+            var item = list.get(i);
+            if (!item.isEmpty()) {
+                var entry = entries.addChild();
+                entry.putShort("Slot", (short) i);
+                entry.store(ItemStack.MAP_CODEC, item);
             }
         }
     }
 
     public static void setIcon(ItemStack s, byte num) {
-        s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(num));
+        s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) num), List.of(), List.of(), List.of()));
     }
 
     public static boolean intToBool(int val) {
@@ -142,11 +179,11 @@ public final class MIMUtils {
     }
 
     public static void drawCenteredStringWithoutShadow(GuiGraphics poseStack, Font font, Component string, int x, int y, int color) {
-        poseStack.drawWordWrap(font, FormattedText.of(string.getString()), x - font.width(string) / 2, y, 114, 0);
+        poseStack.drawString(font, string, x - font.width(string) / 2, y, color, false);
     }
 
     public static void drawStringWithoutShadow(GuiGraphics poseStack, Font font, Component string, int x, int y, int color) {
-        poseStack.drawString(font, string, x, y, color);
+        poseStack.drawString(font, string, x, y, color, false);
 
     }
 }

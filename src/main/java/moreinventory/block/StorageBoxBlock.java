@@ -14,6 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -27,21 +30,21 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 import java.lang.reflect.InvocationTargetException;
 
 public class StorageBoxBlock extends BaseEntityBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private StorageBoxType type;
 
     //codec
-    public static final MapCodec<StorageBoxBlock> CODEC = simpleCodec((props) -> new StorageBoxBlock(StorageBoxType.WOOD));
+    public static final MapCodec<StorageBoxBlock> CODEC = simpleCodec((props) -> new StorageBoxBlock(StorageBoxType.WOOD, props));
 
-    protected StorageBoxBlock(StorageBoxType typeIn) {
-        super(Properties.of()
+    protected StorageBoxBlock(StorageBoxType typeIn, Properties properties) {
+        super(properties
                 .sound(SoundType.METAL)
                 .strength(2.0F, 10.0F)
                 .requiresCorrectToolForDrops()
@@ -50,17 +53,11 @@ public class StorageBoxBlock extends BaseEntityBlock {
         this.type = typeIn;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            var blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof Container && !(newState.getBlock() instanceof StorageBoxBlock)) {
-                Containers.dropContents(level, pos, (Container) blockEntity);
-                level.updateNeighbourForOutputSignal(pos, this);
-            }
-            super.onRemove(state, level, pos, newState, isMoving);
-        }
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level,
+                                               BlockPos pos, boolean movedByPiston) {
+        level.updateNeighbourForOutputSignal(pos, this);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
@@ -71,18 +68,24 @@ public class StorageBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-        //隣がコンテナだったときに限って呼ばれるように
-        if (blockIn instanceof StorageBoxBlock) {
-            var storageBoxBlockEntity = (BaseStorageBoxBlockEntity) level.getBlockEntity(pos);
-            storageBoxBlockEntity.onDestroyedNeighbor(fromPos);
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction direction, BlockPos fromPos, BlockState neighborState, RandomSource random) {
+        // 接続済みの収納箱が取り除かれた場合に限り、旧ネットワークから切り離す。
+        if (!(neighborState.getBlock() instanceof StorageBoxBlock) && level instanceof Level serverLevel && !serverLevel.isClientSide()) {
+            var blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof BaseStorageBoxBlockEntity storageBoxBlockEntity
+                    && storageBoxBlockEntity.getStorageBoxNetworkManager() != null
+                    && storageBoxBlockEntity.getStorageBoxNetworkManager().getNetwork().containsKey(fromPos)) {
+                storageBoxBlockEntity.onDestroyedNeighbor(fromPos);
+            }
         }
+        return super.updateShape(state, level, ticks, pos, direction, fromPos, neighborState, random);
     }
 
     @Override
     //right click
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return InteractionResult.SUCCESS;
 
         var storageBoxBlockEntity = (BaseStorageBoxBlockEntity) level.getBlockEntity(pos);
@@ -94,7 +97,7 @@ public class StorageBoxBlock extends BaseEntityBlock {
     @Override
     //left click
     public void attack(BlockState state, Level level, BlockPos pos, Player player) {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
 
         var storageBoxBlockEntity = (BaseStorageBoxBlockEntity) level.getBlockEntity(pos);
@@ -144,7 +147,7 @@ public class StorageBoxBlock extends BaseEntityBlock {
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide ? null : createTickerHelper(blockEntityType, StorageBox.storageBoxMap.get(type).blockEntity, BaseStorageBoxBlockEntity::tickFunc);
+        return level.isClientSide() ? null : createTickerHelper(blockEntityType, StorageBox.storageBoxMap.get(type).blockEntity, BaseStorageBoxBlockEntity::tickFunc);
     }
 
     @Override

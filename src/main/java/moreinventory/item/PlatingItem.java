@@ -11,8 +11,8 @@ import net.minecraft.world.item.context.UseOnContext;
 public class PlatingItem extends Item {
     StorageBoxType type;
 
-    public PlatingItem(StorageBoxType type) {
-        super(new Properties()
+    public PlatingItem(StorageBoxType type, Properties properties) {
+        super(properties
                 .stacksTo(64));
         this.type = type;
     }
@@ -20,7 +20,7 @@ public class PlatingItem extends Item {
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         var level = context.getLevel();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.PASS;
         }
 

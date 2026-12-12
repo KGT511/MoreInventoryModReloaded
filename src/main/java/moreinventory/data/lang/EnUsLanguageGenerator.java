@@ -32,6 +32,7 @@ public class EnUsLanguageGenerator extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        add(Text.moreItems, "and %s more...");
         add(MoreInventoryMODCreativeModeTab.MULTI_ENDER_CHEST_CREATIVE_TAB.get().getDisplayName().getString(), "MoreInventoryMOD");
 
         add(Blocks.CATCHALL.get(), "catchall");

@@ -1,0 +1,124 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_chest"
+        },
+        "threshold": 1.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_trapped_chest"
+        },
+        "threshold": 2.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_furnace"
+        },
+        "threshold": 3.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_dispenser"
+        },
+        "threshold": 4.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_dropper"
+        },
+        "threshold": 5.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_wood"
+        },
+        "threshold": 6.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_iron"
+        },
+        "threshold": 7.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_gold"
+        },
+        "threshold": 8.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_diamond"
+        },
+        "threshold": 9.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_emerald"
+        },
+        "threshold": 10.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_copper"
+        },
+        "threshold": 11.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_tin"
+        },
+        "threshold": 12.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_bronze"
+        },
+        "threshold": 13.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_silver"
+        },
+        "threshold": 14.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_storage_box_glass"
+        },
+        "threshold": 15.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "moreinventorymod:item/transporter_furnace_lit"
+        },
+        "threshold": 99.0
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "moreinventorymod:item/transporter"
+    },
+    "property": "minecraft:custom_model_data"
+  }
+}

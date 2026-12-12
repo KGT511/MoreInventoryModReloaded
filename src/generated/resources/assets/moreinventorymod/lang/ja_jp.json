@@ -56,5 +56,6 @@
   "item.moreinventorymod.pouch_white": "白色のポーチ",
   "item.moreinventorymod.pouch_yellow": "黄色のポーチ",
   "item.moreinventorymod.spanner": "スパナ",
-  "item.moreinventorymod.transporter": "トランスポーター"
+  "item.moreinventorymod.transporter": "トランスポーター",
+  "tooltip.moreinventorymod.more_items": "その他%s項目…"
 }

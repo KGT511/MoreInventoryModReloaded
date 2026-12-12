@@ -2,6 +2,8 @@ package moreinventory.data.lang;
 
 public class Text {
 
+    public static final String moreItems = "tooltip.moreinventorymod.more_items";
+
     public static final String importerRegister = "gui.moreinventorymod.importer.register";
     public static final String importerMove = "gui.moreinventorymod.importer.move";
 

@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 
 public class SpannerItem extends Item {
-    public SpannerItem() {
-        super(new Properties()
+    public SpannerItem(Properties properties) {
+        super(properties
                 .durability(0));
     }
 
@@ -32,7 +32,7 @@ public class SpannerItem extends Item {
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         var level = context.getLevel();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.PASS;
         }
 

@@ -8,6 +8,8 @@ import moreinventory.util.MIMUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -34,15 +36,15 @@ public class ImporterBlockEntity extends BaseTransportBlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
-        this.register = nbt.getBoolean(registerKey);
-        this.isWhite = nbt.getBoolean(isWhiteKey);
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
+        this.register = nbt.getBooleanOr(registerKey, false);
+        this.isWhite = nbt.getBooleanOr(isWhiteKey, false);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
-        super.saveAdditional(compound, provider);
+    protected void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         compound.putBoolean(registerKey, this.register);
         compound.putBoolean(isWhiteKey, this.isWhite);
     }

@@ -43,6 +43,7 @@ public class JaJpLanguageGenerator extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        add(Text.moreItems, "その他%s項目…");
         add(Blocks.CATCHALL.get(), "ガラクタ入れ");
         add(Items.TRANSPORTER.get(), "トランスポーター");
         add(Items.SPANNER.get(), "スパナ");

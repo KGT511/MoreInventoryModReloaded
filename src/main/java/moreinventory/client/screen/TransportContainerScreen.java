@@ -6,21 +6,19 @@ import moreinventory.data.lang.Text;
 import moreinventory.network.ServerboundImporterUpdatePacket;
 import moreinventory.util.MIMUtils;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-@OnlyIn(Dist.CLIENT)
 public class TransportContainerScreen extends AbstractContainerScreen<TransportContainer> {
 
-    private static ResourceLocation DISPENSER_GUI_TEXTURE = ResourceLocation.parse("textures/gui/container/dispenser.png");
+    private static Identifier DISPENSER_GUI_TEXTURE = Identifier.parse("textures/gui/container/dispenser.png");
     private Button isWhiteButton;
     private Button isRegisterButton;
 
@@ -62,10 +60,10 @@ public class TransportContainerScreen extends AbstractContainerScreen<TransportC
             var isWhite = importerBlockEntity.getIswhite();
             var registerTxt = Component.translatable(isRegister ? Text.importerRegisterOn : Text.importerRegisterOff);
             var moveTxt = Component.translatable(isWhite ? Text.importerMoveWhite : Text.importerMoveBlack);
-            poseStack.drawCenteredString(this.font, registerTxt, 30 + xOffset, 40 + yOffset, 14737632);
-            poseStack.drawCenteredString(this.font, moveTxt, imageWidth - 30 + xOffset, 40 + yOffset, 14737632);
-            MIMUtils.drawCenteredStringWithoutShadow(poseStack, font, Component.translatable(Text.importerMove), imageWidth - 30 + xOffset, 20 + yOffset, 328965);
-            MIMUtils.drawCenteredStringWithoutShadow(poseStack, font, Component.translatable(Text.importerRegister), 30 + xOffset, 20 + yOffset, 328965);
+            poseStack.drawCenteredString(this.font, registerTxt, 30 + xOffset, 40 + yOffset, 0xFFE0E0E0);
+            poseStack.drawCenteredString(this.font, moveTxt, imageWidth - 30 + xOffset, 40 + yOffset, 0xFFE0E0E0);
+            MIMUtils.drawCenteredStringWithoutShadow(poseStack, font, Component.translatable(Text.importerMove), imageWidth - 30 + xOffset, 20 + yOffset, 0xFF050505);
+            MIMUtils.drawCenteredStringWithoutShadow(poseStack, font, Component.translatable(Text.importerRegister), 30 + xOffset, 20 + yOffset, 0xFF050505);
             isWhiteButton.onValueUpdate(importerBlockEntity);
             isRegisterButton.onValueUpdate(importerBlockEntity);
 
@@ -76,7 +74,7 @@ public class TransportContainerScreen extends AbstractContainerScreen<TransportC
     protected void renderBg(GuiGraphics poseStack, float p_230450_2_, int p_230450_3_, int p_230450_4_) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        poseStack.blit(DISPENSER_GUI_TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, DISPENSER_GUI_TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
     }
 
     @Override
@@ -92,15 +90,14 @@ public class TransportContainerScreen extends AbstractContainerScreen<TransportC
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
-    class Button extends ExtendedButton {
+        class Button extends ExtendedButton {
         private boolean val = false;
         private Component trueTxt, falseTxt;
         private int id;
 
         protected Button(int x, int y, Component trueDisplayTxt, Component falseDisplayTxt, BlockPos blockPos, int id) {
             super(x, y, 53, 20, Component.empty(), (p) -> {
-                PacketDistributor.sendToServer(new ServerboundImporterUpdatePacket(blockPos, id));
+                ClientPacketDistributor.sendToServer(new ServerboundImporterUpdatePacket(blockPos, id));
             });
             this.trueTxt = trueDisplayTxt;
             this.falseTxt = falseDisplayTxt;
@@ -114,11 +111,6 @@ public class TransportContainerScreen extends AbstractContainerScreen<TransportC
 
         public void setVal(boolean valIn) {
             val = valIn;
-        }
-
-        @Override
-        public void onClick(double mouseX, double mouseY) {
-            super.onClick(mouseX, mouseY);
         }
 
         private Component getTxt() {

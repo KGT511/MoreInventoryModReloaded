@@ -18,7 +18,7 @@ import moreinventory.network.ServerboundPouchUpdatePacket;
 import moreinventory.recipe.Recipes;
 import moreinventory.storagebox.StorageBox;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -98,7 +98,7 @@ public class MoreInventoryMOD {
         StorageBox.storageBoxMap.forEach((key, val) -> {
             BlockEntityRenderers.register(val.blockEntity, StorageBoxRenderer::new);
         });
-        ItemBlockRenderTypes.setRenderLayer(Blocks.GLASS_STORAGE_BOX.get(), RenderType.translucent());
+        ItemBlockRenderTypes.setRenderLayer(Blocks.GLASS_STORAGE_BOX.get(), ChunkSectionLayer.TRANSLUCENT);
         BlockEntityRenderers.register(BlockEntities.IMPORTER_BLOCK_ENTITY_TYPE.get(), TransportRenderer::new);
         BlockEntityRenderers.register(BlockEntities.EXPORTER_BLOCK_ENTITY_TYPE.get(), TransportRenderer::new);
 

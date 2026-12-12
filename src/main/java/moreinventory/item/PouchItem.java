@@ -1,6 +1,7 @@
 package moreinventory.item;
 
 import moreinventory.container.PouchContainerProvider;
+import moreinventory.data.lang.Text;
 import moreinventory.inventory.PouchInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -9,18 +10,17 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 import java.util.TreeMap;
@@ -30,8 +30,8 @@ public class PouchItem extends Item {
     public static final int default_color = 0;
     private DyeColor color;
 
-    public PouchItem(DyeColor color) {
-        super(new Properties()
+    public PouchItem(DyeColor color, Properties properties) {
+        super(properties
                 .durability(0));
         this.color = color;
         if (color != null)
@@ -48,7 +48,7 @@ public class PouchItem extends Item {
 
         if (block == Blocks.WATER_CAULDRON) {
 
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
 
@@ -56,7 +56,7 @@ public class PouchItem extends Item {
             if (0 < waterLevel && getColor(stack) != default_color) {
                 var defaultColorPouch = resetColor(stack);
                 var player = context.getPlayer();
-                player.setItemInHand(player.getUsedItemHand(), defaultColorPouch);
+                player.setItemInHand(context.getHand(), defaultColorPouch);
                 LayeredCauldronBlock.lowerFillLevel(blockState, level, blockPos);
                 level.playSound(null, context.getClickedPos(), SoundEvents.AMBIENT_UNDERWATER_EXIT, SoundSource.PLAYERS, 1.5F, 0.85F);
 
@@ -83,26 +83,25 @@ public class PouchItem extends Item {
                 inventory.transferToChest((Container) tile);
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         return InteractionResult.PASS;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         var itemStack = player.getItemInHand(hand);
 
-        if (!level.isClientSide && !player.isShiftKeyDown() && hand.equals(InteractionHand.MAIN_HAND))
+        if (!level.isClientSide() && !player.isShiftKeyDown() && hand.equals(InteractionHand.MAIN_HAND))
             player.openMenu(new PouchContainerProvider());
-        return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+        return InteractionResult.SUCCESS;
 
     }
 
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltip, flagIn);
 
         var pouchInventory = new PouchInventory(context.registries(), stack);
         int i = 0;
@@ -115,13 +114,13 @@ public class PouchItem extends Item {
                     ++i;
                     var iformattabletextcomponent = itemstack.getDisplayName().copy();
                     iformattabletextcomponent.append(" x").append(String.valueOf(itemstack.getCount()));
-                    tooltip.add(iformattabletextcomponent);
+                    tooltip.accept(iformattabletextcomponent);
                 }
             }
         }
 
         if (j - i > 0) {
-            tooltip.add((Component.translatable("container.shulkerBox.more", j - i)).withStyle(ChatFormatting.ITALIC));
+            tooltip.accept((Component.translatable(Text.moreItems, j - i)).withStyle(ChatFormatting.ITALIC));
         }
 
     }
@@ -141,9 +140,9 @@ public class PouchItem extends Item {
     public static ItemStack setColor(ItemStack itemStack, int color) {
         if (!(itemStack.getItem() instanceof PouchItem))
             return itemStack;
-        var tag = itemStack.getComponents();
+        var tag = itemStack.getComponentsPatch();
         var newPouch = (color == 0 ? Items.POUCH.get() : byColor(DyeColor.byId(color - 1)));
-        itemStack = new ItemStack(newPouch);
+        itemStack = new ItemStack(newPouch, itemStack.getCount());
         itemStack.applyComponents(tag);
         return itemStack;
     }

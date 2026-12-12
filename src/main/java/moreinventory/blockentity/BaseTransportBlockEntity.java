@@ -5,6 +5,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -35,21 +37,26 @@ public abstract class BaseTransportBlockEntity extends RandomizableContainerBloc
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        // The inventory is a filter, so its entries must not drop as items.
+    }
+
+    @Override
     public int getContainerSize() {
         return slotItems.size();
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
         this.slotItems = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(nbt, this.slotItems, provider);
+        ContainerHelper.loadAllItems(nbt, this.slotItems);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
-        super.saveAdditional(compound, provider);
-        ContainerHelper.saveAllItems(compound, this.slotItems, provider);
+    protected void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
+        ContainerHelper.saveAllItems(compound, this.slotItems);
     }
 
     @Override
@@ -76,20 +83,18 @@ public abstract class BaseTransportBlockEntity extends RandomizableContainerBloc
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider provider) {
-        this.loadAdditional(pkt.getTag(), provider);
+    public void onDataPacket(Connection net, ValueInput input) {
+        this.loadAdditional(input);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundtag = new CompoundTag();
-        this.saveAdditional(compoundtag, provider);
-        return compoundtag;
+        return this.saveWithFullMetadata(provider);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
-        this.loadAdditional(tag, provider);
+    public void handleUpdateTag(ValueInput input) {
+        this.loadAdditional(input);
     }
 
     @Override

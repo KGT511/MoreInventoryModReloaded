@@ -57,5 +57,6 @@
   "item.moreinventorymod.pouch_yellow": "Yellow Pouch",
   "item.moreinventorymod.spanner": "spanner",
   "item.moreinventorymod.transporter": "transporter",
-  "itemGroup.moreinventorymod": "MoreInventoryMOD"
+  "itemGroup.moreinventorymod": "MoreInventoryMOD",
+  "tooltip.moreinventorymod.more_items": "and %s more..."
 }

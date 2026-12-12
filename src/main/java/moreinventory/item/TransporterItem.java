@@ -2,6 +2,7 @@ package moreinventory.item;
 
 import moreinventory.block.StorageBoxBlock;
 import moreinventory.blockentity.BaseStorageBoxBlockEntity;
+import moreinventory.data.lang.Text;
 import moreinventory.storagebox.StorageBoxType;
 import moreinventory.util.MIMUtils;
 import net.minecraft.ChatFormatting;
@@ -22,6 +23,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import java.util.function.Consumer;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -32,15 +37,13 @@ import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class TransporterItem extends Item {
-    public TransporterItem() {
-        super(new Properties()
+    public TransporterItem(Properties properties) {
+        super(properties
                 .durability(40));
     }
 
@@ -71,7 +74,7 @@ public class TransporterItem extends Item {
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         var level = context.getLevel();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -96,7 +99,7 @@ public class TransporterItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -108,7 +111,7 @@ public class TransporterItem extends Item {
             if (nbt == null) {
                 return InteractionResult.PASS;
             }
-            var containerBlock = ItemStack.parseOptional(provider, nbt.copyTag().getCompound(tagKey));
+            var containerBlock = MIMUtils.readItemStack(nbt.copyTag().getCompoundOrEmpty(tagKey), provider);
 
             if (containerBlock.isEmpty()) {
                 return InteractionResult.PASS;
@@ -125,27 +128,26 @@ public class TransporterItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+        @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flagIn) {
         if (!stack.has(DataComponents.CUSTOM_DATA)) {
             return;
         }
-        var contents = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompound(tagKey);
+        var contents = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty(tagKey);
 
         var provider = context.registries();
-        var hold = ItemStack.parseOptional(provider, contents);
+        var hold = MIMUtils.readItemStack(contents, provider);
         if (hold.getItem() != Items.AIR) {
             var iformattabletextcomponent = hold.getDisplayName().copy();
-            tooltip.add(iformattabletextcomponent.withStyle(ChatFormatting.AQUA));
+            tooltip.accept(iformattabletextcomponent.withStyle(ChatFormatting.AQUA));
         }
         if (hold.getItem() instanceof BlockItem && ((BlockItem) hold.getItem()).getBlock() instanceof StorageBoxBlock) {
             var compoundnbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             if (compoundnbt.contains(BaseStorageBoxBlockEntity.tagKeyContents)) {
-                var nbt = compoundnbt.getCompound(BaseStorageBoxBlockEntity.tagKeyContents);
-                var storageContents = ItemStack.parseOptional(provider, nbt);
+                var nbt = compoundnbt.getCompoundOrEmpty(BaseStorageBoxBlockEntity.tagKeyContents);
+                var storageContents = MIMUtils.readItemStack(nbt, provider);
                 if (!storageContents.isEmpty()) {
-                    var type = StorageBoxType.valueOf(compoundnbt.getString(BaseStorageBoxBlockEntity.tagKeyTypeName));
+                    var type = StorageBoxType.valueOf(compoundnbt.getStringOr(BaseStorageBoxBlockEntity.tagKeyTypeName, StorageBoxType.WOOD.name()));
                     var storageItems = NonNullList.withSize(BaseStorageBoxBlockEntity.getStorageStackSize(type), ItemStack.EMPTY);
                     MIMUtils.readNonNullListShort(compoundnbt, storageItems, provider);
                     int count = 0;
@@ -156,14 +158,14 @@ public class TransporterItem extends Item {
                     }
                     var iformattabletextcomponent = storageContents.getDisplayName().copy();
                     iformattabletextcomponent.append(" x").append(String.valueOf(count));
-                    tooltip.add(iformattabletextcomponent.withStyle(ChatFormatting.WHITE));
+                    tooltip.accept(iformattabletextcomponent.withStyle(ChatFormatting.WHITE));
                 }
             }
         } else {
             var compoundnbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
-            if (compoundnbt.contains("Items", 9)) {
+            if (compoundnbt.contains("Items")) {
                 var nonnulllist = NonNullList.withSize(27, ItemStack.EMPTY);
-                ContainerHelper.loadAllItems(compoundnbt, nonnulllist, provider);
+                ContainerHelper.loadAllItems(TagValueInput.create(ProblemReporter.DISCARDING, provider, compoundnbt), nonnulllist);
                 int i = 0;
                 int j = 0;
 
@@ -174,13 +176,13 @@ public class TransporterItem extends Item {
                             ++i;
                             var iformattabletextcomponent = itemstack.getDisplayName().copy();
                             iformattabletextcomponent.append(" x").append(String.valueOf(itemstack.getCount()));
-                            tooltip.add(iformattabletextcomponent);
+                            tooltip.accept(iformattabletextcomponent);
                         }
                     }
                 }
 
                 if (j - i > 0) {
-                    tooltip.add((Component.translatable("container.shulkerBox.more", j - i)).withStyle(ChatFormatting.ITALIC));
+                    tooltip.accept((Component.translatable(Text.moreItems, j - i)).withStyle(ChatFormatting.ITALIC));
                 }
             }
         }
@@ -213,7 +215,7 @@ public class TransporterItem extends Item {
 
             var tag = new CompoundTag();
             if (containerBlock != ItemStack.EMPTY) {
-                tag = (CompoundTag) containerBlock.save(provider, tag);
+                tag = MIMUtils.writeItemStack(containerBlock, provider);
             }
             itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
@@ -269,7 +271,7 @@ public class TransporterItem extends Item {
             tag.putInt("x", blockEntity.getBlockPos().getX());
             tag.putInt("y", blockEntity.getBlockPos().getY());
             tag.putInt("z", blockEntity.getBlockPos().getZ());
-            blockEntity.loadCustomOnly(tag, provider);
+            blockEntity.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, provider, tag));
 
             block.setPlacedBy(level, blockEntity.getBlockPos(), blockEntity.getBlockState(), context.getPlayer(), containerBlock);
 
@@ -305,7 +307,7 @@ public class TransporterItem extends Item {
 
     private BlockState readBlockState(UseOnContext context, ItemStack containerBlock) {
         var stack = context.getItemInHand();
-        var blockStateTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompound(blockStateKey);
+        var blockStateTag = stack.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty(blockStateKey);
 
         var block = Block.byItem(containerBlock.getItem());
         var state = block.getStateForPlacement(new BlockPlaceContext(context));

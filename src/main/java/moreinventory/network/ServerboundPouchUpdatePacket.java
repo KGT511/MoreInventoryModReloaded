@@ -5,11 +5,11 @@ import moreinventory.item.PouchItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ServerboundPouchUpdatePacket(int optionId, int val) implements CustomPacketPayload {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("moreinventorymod", "serverbound_pouch_update");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("moreinventorymod", "serverbound_pouch_update");
     public static final Type<ServerboundPouchUpdatePacket> TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, ServerboundPouchUpdatePacket> STREAM_CODEC =
             CustomPacketPayload.codec(

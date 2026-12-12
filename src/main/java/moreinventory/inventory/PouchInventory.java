@@ -14,6 +14,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
@@ -63,11 +67,11 @@ public class PouchInventory implements Container {
                 return;
             }
             this.slotItems = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-            ContainerHelper.loadAllItems(nbt, this.slotItems, this.provider);
-            this.isStorageBox = (nbt.contains(isStorageBoxTagKey) ? nbt.getBoolean(isStorageBoxTagKey) : this.isStorageBox);
-            this.isHotBar = (nbt.contains(isHotBarTagKey) ? nbt.getBoolean(isHotBarTagKey) : this.isHotBar);
-            this.isAutoCollect = (nbt.contains(isAutoCollectTagKey) ? nbt.getBoolean(isAutoCollectTagKey) : this.isAutoCollect);
-            this.grade = nbt.getInt(gradeTagKey);
+            ContainerHelper.loadAllItems(TagValueInput.create(ProblemReporter.DISCARDING, provider, nbt), this.slotItems);
+            this.isStorageBox = (nbt.contains(isStorageBoxTagKey) ? nbt.getBooleanOr(isStorageBoxTagKey, this.isStorageBox) : this.isStorageBox);
+            this.isHotBar = (nbt.contains(isHotBarTagKey) ? nbt.getBooleanOr(isHotBarTagKey, this.isHotBar) : this.isHotBar);
+            this.isAutoCollect = (nbt.contains(isAutoCollectTagKey) ? nbt.getBooleanOr(isAutoCollectTagKey, this.isAutoCollect) : this.isAutoCollect);
+            this.grade = nbt.getIntOr(gradeTagKey, 0);
         }
     }
 
@@ -84,7 +88,9 @@ public class PouchInventory implements Container {
 
     public void writeItemsToNBT(CompoundTag nbt) {
         if (this.usingPouch != null) {
-            ContainerHelper.saveAllItems(nbt, this.slotItems, this.provider);
+            var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
+            ContainerHelper.saveAllItems(output, this.slotItems);
+            nbt.merge(output.buildResult());
         }
     }
 
@@ -140,12 +146,12 @@ public class PouchInventory implements Container {
     }
 
     @Override
-    public void startOpen(Player player) {
+    public void startOpen(ContainerUser player) {
         this.readToNBT(this.usingPouch.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
     }
 
     @Override
-    public void stopOpen(Player player) {
+    public void stopOpen(ContainerUser player) {
     }
 
     @Override

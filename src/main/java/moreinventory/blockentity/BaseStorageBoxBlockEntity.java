@@ -14,6 +14,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -89,14 +91,21 @@ public class BaseStorageBoxBlockEntity extends RandomizableContainerBlockEntity 
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider provider) {
-        super.loadAdditional(nbt, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level != null && level.getBlockState(pos).getBlock() instanceof StorageBoxBlock) {
+            return;
+        }
+        super.preRemoveSideEffects(pos, state);
+    }
 
-        this.type = StorageBoxType.valueOf(nbt.getString(tagKeyTypeName));
+    @Override
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
+
+        this.type = StorageBoxType.valueOf(nbt.getStringOr(tagKeyTypeName, StorageBoxType.WOOD.name()));
         this.storageItems = NonNullList.withSize(getStorageStackSize(type), ItemStack.EMPTY);
-        MIMUtils.readNonNullListShort(nbt, this.storageItems, provider);
-        var contentsNBT = nbt.getCompound(tagKeyContents);
-        var tmp = ItemStack.parseOptional(provider, contentsNBT);
+        MIMUtils.readNonNullListShort(nbt, this.storageItems);
+        var tmp = nbt.read(tagKeyContents, ItemStack.CODEC).orElse(ItemStack.EMPTY);
         if (tmp.getItem() == ItemStack.EMPTY.getItem() && tmp.getCount() == ItemStack.EMPTY.getCount()) {
             this.contents = ItemStack.EMPTY;
         } else {
@@ -106,14 +115,13 @@ public class BaseStorageBoxBlockEntity extends RandomizableContainerBlockEntity 
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
-        super.saveAdditional(compound, provider);
+    protected void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
 
         compound.putString(tagKeyTypeName, this.type.name());
-        MIMUtils.writeNonNullListShort(compound, this.storageItems, provider, true);
+        MIMUtils.writeNonNullListShort(compound, this.storageItems, true);
         if (!contents.isEmpty()) {
-            var tag = contents.save(provider);
-            compound.put(tagKeyContents, tag);
+            compound.store(tagKeyContents, ItemStack.CODEC, contents);
         }
     }
 
@@ -138,20 +146,18 @@ public class BaseStorageBoxBlockEntity extends RandomizableContainerBlockEntity 
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider provider) {
-        this.loadAdditional(pkt.getTag(), provider);
+    public void onDataPacket(Connection net, ValueInput input) {
+        this.loadAdditional(input);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundtag = new CompoundTag();
-        this.saveAdditional(compoundtag, provider);
-        return compoundtag;
+        return this.saveWithFullMetadata(provider);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
-        this.loadAdditional(tag, provider);
+    public void handleUpdateTag(ValueInput input) {
+        this.loadAdditional(input);
     }
 
     @Override

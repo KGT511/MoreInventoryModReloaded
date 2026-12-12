@@ -5,11 +5,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ServerboundImporterUpdatePacket(BlockPos blockPos, int optionId, int val) implements CustomPacketPayload {
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("moreinventorymod", "serverbound_importer_update");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath("moreinventorymod", "serverbound_importer_update");
     public static final Type<ServerboundImporterUpdatePacket> TYPE = new Type<>(ID);
     public static final StreamCodec<FriendlyByteBuf, ServerboundImporterUpdatePacket> STREAM_CODEC =
             CustomPacketPayload.codec(
@@ -39,7 +39,7 @@ public record ServerboundImporterUpdatePacket(BlockPos blockPos, int optionId, i
     public static void handle(ServerboundImporterUpdatePacket msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             var player = ctx.player();
-            var blockEntity = player.getCommandSenderWorld().getBlockEntity(msg.blockPos());
+            var blockEntity = player.level().getBlockEntity(msg.blockPos());
             if (blockEntity instanceof ImporterBlockEntity) {
                 var importerBlockEntity = (ImporterBlockEntity) blockEntity;
                 var val = (importerBlockEntity.getValByID(msg.optionId()) + 1) % 2;

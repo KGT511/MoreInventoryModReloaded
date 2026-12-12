@@ -7,26 +7,25 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-@EventBusSubscriber(modid = MoreInventoryMOD.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = MoreInventoryMOD.MOD_ID)
 public class DataGenerators {
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
+    public static void gatherData(GatherDataEvent.Client event) {
         init();
 
         var generator = event.getGenerator();
         var packout = generator.getPackOutput();
-        var existingFileHelper = event.getExistingFileHelper();
         var lookupProvider = event.getLookupProvider();
 
-        generator.addProvider(event.includeClient(), new BlockStateGenerator(packout, existingFileHelper));
-        generator.addProvider(event.includeClient(), new ItemModelGenerator(packout, existingFileHelper));
+        generator.addProvider(true, new BlockStateGenerator(packout));
+        generator.addProvider(true, new ItemModelGenerator(packout));
 
-        var blockTags = new BlockTagGenerator(packout, lookupProvider, existingFileHelper);
-        generator.addProvider(event.includeServer(), blockTags);
-        generator.addProvider(event.includeServer(), LootTablesGenerator.create(packout, lookupProvider));
-        generator.addProvider(event.includeServer(), new RecipesGenerator(packout, lookupProvider));
-        generator.addProvider(event.includeServer(), new EnUsLanguageGenerator(packout, MoreInventoryMOD.MOD_ID));
-        generator.addProvider(event.includeServer(), new JaJpLanguageGenerator(packout, MoreInventoryMOD.MOD_ID));
+        var blockTags = new BlockTagGenerator(packout, lookupProvider);
+        generator.addProvider(true, blockTags);
+        generator.addProvider(true, LootTablesGenerator.create(packout, lookupProvider));
+        generator.addProvider(true, new RecipesGenerator.Runner(packout, lookupProvider));
+        generator.addProvider(true, new EnUsLanguageGenerator(packout, MoreInventoryMOD.MOD_ID));
+        generator.addProvider(true, new JaJpLanguageGenerator(packout, MoreInventoryMOD.MOD_ID));
     }
 
     private static void init() {

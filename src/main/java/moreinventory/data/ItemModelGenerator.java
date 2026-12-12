@@ -1,129 +1,87 @@
 package moreinventory.data;
 
-import moreinventory.block.Blocks;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.stream.Stream;
 import moreinventory.core.MoreInventoryMOD;
-import moreinventory.item.Items;
-import moreinventory.item.PouchItem;
 import moreinventory.item.TransporterItem;
-import moreinventory.storagebox.StorageBox;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.renderer.item.properties.numeric.CustomModelDataProperty;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import java.util.Locale;
-
-public class ItemModelGenerator extends ItemModelProvider {
-    public ItemModelGenerator(PackOutput generator, ExistingFileHelper existingFileHelper) {
-        super(generator, MoreInventoryMOD.MOD_ID, existingFileHelper);
+public class ItemModelGenerator extends ModelProvider {
+    public ItemModelGenerator(PackOutput output) {
+        super(output, MoreInventoryMOD.MOD_ID);
     }
 
     @Override
     public String getName() {
-        return "MoreInventoryMOD item and itemblock models";
+        return "MoreInventoryMOD item models";
     }
 
     @Override
-    protected void registerModels() {
-        toBlock(Blocks.CATCHALL.get());
-        for (var val : StorageBox.storageBoxMap.values()) {
-            toBlock(val.block);
+    protected Stream<? extends Holder<Block>> getKnownBlocks() {
+        return Stream.empty();
+    }
+
+    @Override
+    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        for (var item : BuiltInRegistries.ITEM) {
+            var key = BuiltInRegistries.ITEM.getKey(item);
+            if (!key.getNamespace().equals(MoreInventoryMOD.MOD_ID)) continue;
+            var itemName = key.getPath();
+            if (item instanceof BlockItem blockItem
+                    && blockItem.getBlock() != moreinventory.block.Blocks.IMPORTER.get()
+                    && blockItem.getBlock() != moreinventory.block.Blocks.EXPORTER.get()) {
+                registerBlockItemModel(itemModels, itemName);
+            } else {
+                registerFlatItemModel(itemModels, itemName);
+            }
+            var baseModel = ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "item/" + key.getPath()));
+            if (item == moreinventory.item.Items.TRANSPORTER.get()) {
+                var overrides = new ArrayList<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry>();
+                for (var block : TransporterItem.transportableBlocks) {
+                    var name = "transporter_" + BlockStateGenerator.name(block);
+                    var model = ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "item/" + name));
+                    overrides.add(ItemModelUtils.override(model, TransporterItem.transportableBlocks.indexOf(block) + 1));
+                }
+                var litModel = ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "item/transporter_furnace_lit"));
+                overrides.add(ItemModelUtils.override(litModel, 99));
+                itemModels.itemModelOutput.accept(item, ItemModelUtils.rangeSelect(new CustomModelDataProperty(0), baseModel, overrides));
+            } else {
+                itemModels.itemModelOutput.accept(item, baseModel);
+            }
         }
-        registerTransporter();
-        singleTexTool(Blocks.IMPORTER.get());
-        singleTexTool(Blocks.EXPORTER.get());
-        singleTexTool(Items.SPANNER.get());
-        registerPouch();
-        registerPlating();
-    }
-
-    public static String name(Block block) {
-        return BlockStateGenerator.name(block);
-    }
-
-    public static String name(Item item) {
-        return BuiltInRegistries.ITEM.getKey(item).getPath();
-    }
-
-    private void toBlock(Block b) {
-        toBlockModel(b, name(b));
-    }
-
-    private void toBlockModel(Block b, String model) {
-        toBlockModel(b, prefix("block/" + model));
-    }
-
-    private void toBlockModel(Block b, ResourceLocation model) {
-        withExistingParent(name(b), model);
-    }
-
-    public static ResourceLocation prefix(String name) {
-        return ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, name.toLowerCase(Locale.ROOT));
-    }
-
-    private ItemModelBuilder singleTexTool(Item item) {
-        return tool(name(item), prefix("item/" + name(item)));
-    }
-
-    private ItemModelBuilder singleTexTool(Block item) {
-        return tool(name(item), prefix("item/" + name(item)));
-    }
-
-    private ItemModelBuilder tool(String name, ResourceLocation... layers) {
-        var builder = withExistingParent(name, "item/generated");
-        for (int i = 0; i < layers.length; ++i) {
-            builder = builder.texture("layer" + i, layers[i]);
-        }
-        return builder;
-    }
-
-    public void registerTransporter() {
         for (int i = 0; i < 30; ++i) {
-            var name = "transporter_mod_" + String.valueOf(i);
-            tool(name, prefix("item/" + name));
+            registerFlatItemModel(itemModels, "transporter_mod_" + i);
         }
-        for (var transportableBlock : TransporterItem.transportableBlocks) {
-            var name = "transporter_" + BlockStateGenerator.name(transportableBlock);
-            tool(name, prefix("item/" + name));
+        for (var block : TransporterItem.transportableBlocks) {
+            registerFlatItemModel(itemModels, "transporter_" + BlockStateGenerator.name(block));
         }
-        var litName = "transporter_furnace_lit";
-        tool(litName, prefix("item/" + litName));
-
-        var name = "item/" + name(Items.TRANSPORTER.get());
-        var builder = tool(name(Items.TRANSPORTER.get()), prefix(name));
-        var predicateName = ResourceLocation.parse("custom_model_data");
-        for (var transportableBlock : TransporterItem.transportableBlocks) {
-            var transportableBlockName = BlockStateGenerator.name(transportableBlock);
-            int num = TransporterItem.transportableBlocks.indexOf(transportableBlock) + 1;
-            builder.override().predicate(predicateName, num).model(getBuilder(name + "_" + transportableBlockName));
-        }
-
-        builder.override().predicate(predicateName, 99).model(getBuilder(name + "_furnace_lit"));
+        registerFlatItemModel(itemModels, "transporter_furnace_lit");
     }
 
-    public void registerPouch() {
-        for (var color : DyeColor.values()) {
-            singleTexTool(PouchItem.byColor(color));
-        }
-        singleTexTool(Items.POUCH.get());
-        singleTexTool(Items.LEATHER_PACK.get());
+    private static void registerBlockItemModel(ItemModelGenerators itemModels, String name) {
+        var model = new JsonObject();
+        model.addProperty("parent", MoreInventoryMOD.MOD_ID + ":block/" + name);
+        itemModels.modelOutput.accept(Identifier.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "item/" + name), () -> model);
     }
 
-    public void registerPlating() {
-        singleTexTool(Items.BRUSH.get());
-        singleTexTool(Items.IRON_PLATING.get());
-        singleTexTool(Items.GOLD_PLATING.get());
-        singleTexTool(Items.DIAMOND_PLATING.get());
-        singleTexTool(Items.EMERALD_PLATING.get());
-        singleTexTool(Items.COPPER_PLATING.get());
-        singleTexTool(Items.TIN_PLATING.get());
-        singleTexTool(Items.BRONZE_PLATING.get());
-        singleTexTool(Items.SILVER_PLATING.get());
-        singleTexTool(Items.STEEL_PLATING.get());
+    private static void registerFlatItemModel(ItemModelGenerators itemModels, String name) {
+        var model = new JsonObject();
+        model.addProperty("parent", "minecraft:item/generated");
+        var textures = new JsonObject();
+        textures.addProperty("layer0", MoreInventoryMOD.MOD_ID + ":item/" + name);
+        model.add("textures", textures);
+        itemModels.modelOutput.accept(Identifier.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "item/" + name), () -> model);
     }
 }

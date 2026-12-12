@@ -2,15 +2,17 @@ package moreinventory.client.screen;
 
 import moreinventory.core.MoreInventoryMOD;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.BiConsumer;
 
 public class ConfigButton extends AbstractWidget {
-    public static final ResourceLocation POUCH_GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/gui/pouch.png");
+    public static final Identifier POUCH_GUI_TEXTURE = Identifier.fromNamespaceAndPath(MoreInventoryMOD.MOD_ID, "textures/gui/pouch.png");
     ;
 
     private int iconIndexX, iconIndexY;
@@ -38,17 +40,17 @@ public class ConfigButton extends AbstractWidget {
             this.setFocused(mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + this.height);
 
             if (this.val) {
-                poseStack.blit(POUCH_GUI_TEXTURE, x, y, 200, 104, 16, 16);
+                poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, x, y, 200, 104, 16, 16, 256, 256);
             } else {
-                poseStack.blit(POUCH_GUI_TEXTURE, x, y, 184, 104, 16, 16);
+                poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, x, y, 184, 104, 16, 16, 256, 256);
             }
 
-            poseStack.blit(POUCH_GUI_TEXTURE, x, y, this.iconIndexX, this.iconIndexY, 16, 16);
+            poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, x, y, this.iconIndexX, this.iconIndexY, 16, 16, 256, 256);
 
             if (this.val) {
-                poseStack.blit(POUCH_GUI_TEXTURE, x, y, 216, 104, 16, 16);
+                poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, x, y, 216, 104, 16, 16, 256, 256);
             } else {
-                poseStack.blit(POUCH_GUI_TEXTURE, x, y, 232, 104, 16, 16);
+                poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, x, y, 232, 104, 16, 16, 256, 256);
             }
             //            this.render(poseStack, mouseX, mouseY, partial);
         }
@@ -59,14 +61,10 @@ public class ConfigButton extends AbstractWidget {
     }
 
     @Override
-    public boolean clicked(double mouseX, double mouseY) {
-        if (super.clicked(mouseX, mouseY)) {
-            this.val = !this.val;
-            this.sendFunc.accept(this.id, this.val ? 1 : 0);
-            return true;
-        }
-        return false;
-
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(event, doubleClick);
+        this.val = !this.val;
+        this.sendFunc.accept(this.id, this.val ? 1 : 0);
     }
 
     @Override

@@ -7,14 +7,15 @@ import moreinventory.network.ServerboundPouchUpdatePacket;
 import moreinventory.util.HoverChecker;
 import moreinventory.util.MIMUtils;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class PouchContainerScreen extends AbstractContainerScreen<PouchContainer> {
-    private static final ResourceLocation POUCH_GUI_TEXTURE = ConfigButton.POUCH_GUI_TEXTURE;
+    private static final Identifier POUCH_GUI_TEXTURE = ConfigButton.POUCH_GUI_TEXTURE;
 
     private PouchInventory pouch;
     private int grade;
@@ -43,7 +44,7 @@ public class PouchContainerScreen extends AbstractContainerScreen<PouchContainer
         this.isStorageBoxButton = new ConfigButton(PouchInventory.Val.STORAGE_BOX.ordinal(),
                 0, 0, 16, 16, 184, 120, inventory.getIsStorageBox(), Component.empty(),
                 (id, val) -> {
-                    PacketDistributor.sendToServer(new ServerboundPouchUpdatePacket(id, val));
+                    ClientPacketDistributor.sendToServer(new ServerboundPouchUpdatePacket(id, val));
                 });
         this.isStorageBoxButton.setX(this.leftPos + this.imageWidth + 6);
         this.isStorageBoxButton.setY(this.topPos + 25 + this.grade * 18);
@@ -51,7 +52,7 @@ public class PouchContainerScreen extends AbstractContainerScreen<PouchContainer
         this.isHotBarButton = new ConfigButton(PouchInventory.Val.HOT_BAR.ordinal(),
                 0, 0, 16, 16, 200, 120, inventory.getIsHotBar(), Component.empty(),
                 (id, val) -> {
-                    PacketDistributor.sendToServer(new ServerboundPouchUpdatePacket(id, val));
+                    ClientPacketDistributor.sendToServer(new ServerboundPouchUpdatePacket(id, val));
                 });
         this.isHotBarButton.setX(this.leftPos + this.imageWidth + 24);
         this.isHotBarButton.setY(this.isStorageBoxButton.getY());
@@ -59,7 +60,7 @@ public class PouchContainerScreen extends AbstractContainerScreen<PouchContainer
         this.isAutoCollectButton = new ConfigButton(PouchInventory.Val.AUTO_COLLECT.ordinal(),
                 0, 0, 16, 16, 216, 120, inventory.getIsAUtoCollect(), Component.empty(),
                 (id, val) -> {
-                    PacketDistributor.sendToServer(new ServerboundPouchUpdatePacket(id, val));
+                    ClientPacketDistributor.sendToServer(new ServerboundPouchUpdatePacket(id, val));
                 });
         this.isAutoCollectButton.setX(this.leftPos + this.imageWidth + 42);
         this.isAutoCollectButton.setY(this.isStorageBoxButton.getY());
@@ -84,33 +85,33 @@ public class PouchContainerScreen extends AbstractContainerScreen<PouchContainer
         this.renderTooltip(poseStack, mouseX, mouseY);
 
         if (this.isStorageBoxHoverChecker.checkHover(mouseX, mouseY))
-            poseStack.renderTooltip(font, Component.translatable(Text.pouchConfigStorageBox), mouseX, mouseY);
+            poseStack.setTooltipForNextFrame(font, Component.translatable(Text.pouchConfigStorageBox), mouseX, mouseY);
         if (this.isHotBarHoverChecker.checkHover(mouseX, mouseY))
-            poseStack.renderTooltip(font, Component.translatable(Text.pouchConfigHotBar), mouseX, mouseY);
+            poseStack.setTooltipForNextFrame(font, Component.translatable(Text.pouchConfigHotBar), mouseX, mouseY);
         if (this.isAutoCollectHoverChecker.checkHover(mouseX, mouseY))
-            poseStack.renderTooltip(font, Component.translatable(Text.pouchConfigAutoCollect), mouseX, mouseY);
+            poseStack.setTooltipForNextFrame(font, Component.translatable(Text.pouchConfigAutoCollect), mouseX, mouseY);
     }
 
     @Override
     protected void renderBg(GuiGraphics poseStack, float p_230450_2_, int p_230450_3_, int p_230450_4_) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        poseStack.blit(POUCH_GUI_TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
-        poseStack.blit(POUCH_GUI_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
-        poseStack.blit(POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth, this.topPos + 3, this.imageWidth + 8, 0, 68, 20);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth, this.topPos + 3, this.imageWidth + 8, 0, 68, 20, 256, 256);
 
         for (int k = 0; k < this.grade; ++k) {
-            poseStack.blit(POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth, this.topPos + 23 + k * 18, this.imageWidth + 8, 20, 68, 18);
+            poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth, this.topPos + 23 + k * 18, this.imageWidth + 8, 20, 68, 18, 256, 256);
         }
 
-        poseStack.blit(POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth, this.topPos + 23 + this.grade * 18, this.imageWidth + 8, 38, 68, 23);
-        poseStack.blit(POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth + 1, this.topPos + 5, this.imageWidth + 8 + 48, 104 + 16, 16, 16);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth, this.topPos + 23 + this.grade * 18, this.imageWidth + 8, 38, 68, 23, 256, 256);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, POUCH_GUI_TEXTURE, this.leftPos + this.imageWidth + 1, this.topPos + 5, this.imageWidth + 8 + 48, 104 + 16, 16, 16, 256, 256);
     }
 
     @Override
     protected void renderLabels(GuiGraphics poseStack, int mouseX, int mouseY) {
         super.renderLabels(poseStack, mouseX, mouseY);
-        MIMUtils.drawStringWithoutShadow(poseStack, this.font, Component.translatable(Text.pouchConfig), this.imageWidth + 18, 10, 4210752);
+        MIMUtils.drawStringWithoutShadow(poseStack, this.font, Component.translatable(Text.pouchConfig), this.imageWidth + 18, 10, 0xFF404040);
     }
 }

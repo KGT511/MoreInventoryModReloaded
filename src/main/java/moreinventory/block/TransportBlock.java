@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -37,9 +37,9 @@ import javax.annotation.Nullable;
 
 public class TransportBlock extends BaseEntityBlock {
 
-    public static final DirectionProperty FACING_IN = DirectionProperty.create("facing_in", Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN);
+    public static final EnumProperty<Direction> FACING_IN = EnumProperty.create("facing_in", Direction.class, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN);
     ;
-    public static final DirectionProperty FACING_OUT = DirectionProperty.create("facing_out", Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN);
+    public static final EnumProperty<Direction> FACING_OUT = EnumProperty.create("facing_out", Direction.class, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN);
     ;
     private boolean isImporter;
 
@@ -113,10 +113,10 @@ public class TransportBlock extends BaseEntityBlock {
             Block.box(10.0D, 6.0D, 6.0D, 11.0D, 10.0D, 10.0D));
 
     //codec
-    public static final MapCodec<TransportBlock> CODEC = simpleCodec((props) -> new TransportBlock(false));
+    public static final MapCodec<TransportBlock> CODEC = simpleCodec((props) -> new TransportBlock(false, props));
 
-    protected TransportBlock(boolean isImporterIn) {
-        super(Properties.of()
+    protected TransportBlock(boolean isImporterIn, Properties properties) {
+        super(properties
                 .sound(SoundType.STONE)
                 .strength(1.0f));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING_IN, Direction.DOWN).setValue(FACING_OUT, Direction.UP));
@@ -126,7 +126,7 @@ public class TransportBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             var newState = this.rotate(state, level, pos, null);
             level.setBlockAndUpdate(pos, newState);
         }
@@ -134,7 +134,7 @@ public class TransportBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (!player.isShiftKeyDown()) {
@@ -158,7 +158,7 @@ public class TransportBlock extends BaseEntityBlock {
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState state, BlockGetter worldIn, BlockPos pos) {
+    public VoxelShape getOcclusionShape(BlockState state) {
         var shapeIn = SHAPE_IN_DOWN;
         var shapeOut = SHAPE_OUT_UP;
         var in = state.getValue(FACING_IN);
@@ -210,7 +210,7 @@ public class TransportBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getInteractionShape(BlockState state, BlockGetter worldIn, BlockPos pos) {
-        return this.getOcclusionShape(state, worldIn, pos);
+        return this.getOcclusionShape(state);
     }
 
     @Override
@@ -282,7 +282,7 @@ public class TransportBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         var blockEntity = isImporter ? BlockEntities.IMPORTER_BLOCK_ENTITY_TYPE : BlockEntities.EXPORTER_BLOCK_ENTITY_TYPE;
-        return level.isClientSide ? null : createTickerHelper(blockEntityType, blockEntity.get(), BaseTransportBlockEntity::tickFunc);
+        return level.isClientSide() ? null : createTickerHelper(blockEntityType, blockEntity.get(), BaseTransportBlockEntity::tickFunc);
     }
 
     @Override
